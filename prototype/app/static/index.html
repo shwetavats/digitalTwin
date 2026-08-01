@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OncoTwin-BRCA research-only digital-twin prototype">
+  <title>OncoTwin-BRCA · Research Prototype</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="boot-screen" id="bootScreen">
+    <div class="boot-mark"><span></span><span></span><span></span></div>
+    <strong>Building the patient twin</strong>
+    <small>Loading events, state, model and audit history…</small>
+  </div>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 16 24 7l16 9v17L24 42 8 33Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M24 12v5M24 31v5M12 24h5M31 24h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div><strong>OncoTwin</strong><span>BRCA · RESEARCH</span></div>
+      </div>
+
+      <div class="sidebar-label">Synthetic twins</div>
+      <div class="patient-list" id="patientList" aria-label="Patient twin selector"></div>
+
+      <nav class="nav-list" aria-label="Application views">
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-view="timeline"><span>↻</span> Event & audit trail</button>
+        <button class="nav-item" data-view="whatif"><span>⌁</span> What-if laboratory</button>
+        <button class="nav-item" data-view="model"><span>◇</span> Model card</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="privacy-chip"><i></i> Synthetic data only</div>
+        <p>No real patient identifiers are stored in this demonstration.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div>
+          <div class="eyebrow" id="pageEyebrow">PATIENT DIGITAL TWIN</div>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="sync-state"><i></i><span>State synchronized</span></div>
+          <button class="button secondary" id="reportButton">Export report</button>
+          <button class="button primary" id="addEventButton">＋ Add twin event</button>
+        </div>
+      </header>
+
+      <div class="research-banner">
+        <strong>Research prototype</strong>
+        <span id="disclaimerText">Not for diagnosis, treatment selection, dosage, or clinical use.</span>
+        <button id="bannerInfo">Why this matters</button>
+      </div>
+
+      <div class="page-wrap">
+        <section class="view active" id="overviewView">
+          <article class="patient-hero panel">
+            <div class="avatar" id="patientInitials">AM</div>
+            <div class="patient-primary">
+              <div class="patient-line"><h2 id="patientName">Synthetic twin</h2><span class="tag synthetic">SYNTHETIC</span></div>
+              <p><span id="patientId">TW-1001</span><b>•</b><span id="patientSubtype">Subtype pending</span><b>•</b><span id="diagnosisYear">Diagnosed —</span></p>
+            </div>
+            <div class="hero-meta">
+              <div><span>Twin version</span><strong id="twinVersion">v0</strong></div>
+              <div><span>Latest observation</span><strong id="lastUpdate">—</strong></div>
+              <div><span>Model</span><strong id="heroModelVersion">—</strong></div>
+            </div>
+          </article>
+
+          <div class="metric-grid">
+            <article class="metric-card risk-card">
+              <div class="metric-title">Five-year recurrence-risk estimate <button class="info-dot" data-tip="A calibrated model output, not a clinical prognosis.">i</button></div>
+              <div class="risk-layout">
+                <div class="risk-gauge" id="riskGauge"><div><strong id="riskPercent">—</strong><span>model estimate</span></div></div>
+                <div><span class="risk-band" id="riskBand">—</span><p id="riskCompare">Waiting for model…</p></div>
+              </div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-title">Prediction confidence</div>
+              <strong class="metric-value" id="confidenceValue">—</strong>
+              <div class="confidence-track"><span id="confidenceBar"></span></div>
+              <p id="confidenceCopy">Based on data completeness and development-distribution distance.</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-title">Observed data completeness</div>
+              <strong class="metric-value" id="completenessValue">—</strong>
+              <div class="mini-donut" id="completenessDonut"><span id="observedCount">—</span></div>
+              <p>Missing inputs are explicitly flagged and median-imputed for demonstration.</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-title">State integrity</div>
+              <strong class="metric-value healthy">Traceable</strong>
+              <div class="integrity-list"><span>✓ Event sourced</span><span>✓ Model versioned</span><span>✓ Audit recorded</span></div>
+            </article>
+          </div>
+
+          <div class="content-grid two-one">
+            <article class="panel chart-panel">
+              <div class="panel-head">
+                <div><span class="panel-kicker">LONGITUDINAL VIEW</span><h3>Risk trajectory</h3></div>
+                <div class="legend"><i></i> Calibrated estimate</div>
+              </div>
+              <div class="trend-chart" id="trendChart" aria-label="Risk trajectory chart"></div>
+              <p class="chart-foot">Each point is attached to a patient-state version. Hover over a point to inspect it.</p>
+            </article>
+            <article class="panel quality-panel">
+              <div class="panel-head"><div><span class="panel-kicker">QUALITY GATE</span><h3>Prediction status</h3></div><span class="status-pill" id="qualityPill">—</span></div>
+              <div id="warningList" class="warning-list"></div>
+              <div class="model-stamp"><span>Registered model</span><strong id="modelStamp">—</strong><small>Every output stores model and state versions.</small></div>
+            </article>
+          </div>
+
+          <div class="content-grid one-one">
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="panel-kicker">MODEL EXPLANATION</span><h3>What moved this output?</h3></div>
+                <span class="noncausal">NON-CAUSAL</span>
+              </div>
+              <p class="panel-intro">Feature contributions explain this model’s current output. They do not show biological causes or treatment effects.</p>
+              <div class="contribution-chart" id="contributionChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="panel-kicker">CURRENT SNAPSHOT</span><h3>Twin state</h3></div>
+                <span class="state-chip" id="stateChip">0 / 11 observed</span>
+              </div>
+              <div class="feature-table" id="featureTable"></div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-head">
+              <div><span class="panel-kicker">RECENT CHANGES</span><h3>Clinical event timeline</h3></div>
+              <button class="text-button" data-view-target="timeline">View full audit trail →</button>
+            </div>
+            <div class="timeline compact" id="recentTimeline"></div>
+          </article>
+        </section>
+
+        <section class="view" id="timelineView">
+          <div class="section-lead"><div><span class="panel-kicker">IMMUTABLE HISTORY</span><h2>Event and audit trail</h2><p>Rebuild the twin from dated inputs and inspect every derived prediction.</p></div><span class="audit-seal">AUDIT ENABLED</span></div>
+          <div class="content-grid two-one">
+            <article class="panel"><div class="panel-head"><h3>Twin events</h3><span id="eventCount" class="muted"></span></div><div class="timeline" id="fullTimeline"></div></article>
+            <article class="panel"><div class="panel-head"><h3>System audit</h3><span class="status-pill good">append only</span></div><div class="audit-list" id="auditList"></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="whatifView">
+          <div class="section-lead"><div><span class="panel-kicker">MODEL SENSITIVITY</span><h2>What-if laboratory</h2><p>Change supported model inputs without altering the stored twin.</p></div><span class="noncausal large">NOT A TREATMENT SIMULATOR</span></div>
+          <div class="whatif-notice"><strong>Important boundary</strong><p>This tool measures model sensitivity only. It cannot estimate causal treatment effects and must not be used to recommend interventions.</p></div>
+          <div class="content-grid one-one whatif-grid">
+            <form class="panel whatif-controls" id="whatIfForm">
+              <div class="panel-head"><h3>Scenario inputs</h3><button type="button" class="text-button" id="resetWhatIf">Reset values</button></div>
+              <div id="whatIfControls"></div>
+              <button class="button primary wide" type="submit">Run sensitivity check</button>
+            </form>
+            <article class="panel scenario-result" id="scenarioResult">
+              <div class="empty-state"><span>⌁</span><h3>No scenario run yet</h3><p>Adjust one or more supported variables, then run the sensitivity check.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="modelView">
+          <div class="section-lead"><div><span class="panel-kicker">MODEL GOVERNANCE</span><h2>Registered model card</h2><p>Intended use, performance, calibration and limitations for the active artifact.</p></div><span class="tag synthetic">SYNTHETIC TRAINING COHORT</span></div>
+          <article class="panel model-identity" id="modelIdentity"></article>
+          <div class="metric-grid model-metrics" id="modelMetrics"></div>
+          <div class="content-grid one-one">
+            <article class="panel"><div class="panel-head"><h3>Calibration check</h3><span class="muted">Held-out synthetic test set</span></div><div id="calibrationChart" class="calibration-chart"></div></article>
+            <article class="panel"><div class="panel-head"><h3>Known limitations</h3><span class="noncausal">READ BEFORE USE</span></div><div id="limitationsList" class="limitations-list"></div></article>
+          </div>
+          <article class="panel governance-panel"><div><h3>Lifecycle control</h3><p>Patient events update the twin and trigger inference. They never retrain or replace the registered population model.</p></div><div class="governance-flow"><span>Drift alert</span><b>→</b><span>Offline experiment</span><b>→</b><span>Validation gate</span><b>→</b><span>Versioned release</span></div><button class="button danger-text" id="resetDemoButton">Reset synthetic demo</button></article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="eventModal">
+    <form method="dialog" class="modal-card" id="eventForm">
+      <div class="modal-head"><div><span class="panel-kicker">NEW OBSERVATION</span><h2>Add twin event</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <p class="modal-copy">The event is validated, appended to the immutable timeline, projected into the twin state and scored with the registered model.</p>
+      <label>Clinical feature<select id="eventCode" required></select></label>
+      <label>Observed value<input id="eventValue" type="number" step="any" required></label>
+      <div class="field-row"><label>Source<input id="eventSource" value="Manual demo entry" required></label><label>Effective time<input id="eventTime" type="datetime-local" required></label></div>
+      <label>Research note<textarea id="eventNote" rows="2" maxlength="300" placeholder="Optional provenance note"></textarea></label>
+      <div class="modal-preview" id="eventPreview"></div>
+      <div class="modal-actions"><button type="button" class="button secondary" id="sendFhirButton">Send as FHIR R4</button><button type="submit" class="button primary">Append event & recalculate</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal info-modal" id="infoModal">
+    <article class="modal-card"><div class="modal-head"><h2>Why the research boundary matters</h2><button class="icon-button" id="closeInfo">×</button></div><p>A calibrated model can still be wrong, biased, or out of distribution. This prototype makes confidence, missing data, provenance and limitations visible so a software demonstration is not mistaken for clinical evidence.</p><ul><li>No diagnosis or treatment recommendation</li><li>No causal interpretation of feature contributions</li><li>Synthetic demo and model-development data</li><li>Prospective validation required before a clinical study</li></ul></article>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
